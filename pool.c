@@ -1,7 +1,7 @@
 #ifndef POOL_HEADER
 #define POOL_HEADER
 
-#include "define.c"
+#include "define.h"
 
 #define Pool(type) type##Pool
 #define Node(type) pool_##type##_Node
@@ -20,13 +20,12 @@
     u32* freeList;\
     u32 freeListHead;\
     u32 capacity;\
-    u32 count;\
   } type##Pool;\
   \
   type##Pool type##pool_create(u32 capacity, const char* file, const u32 line) {\
     type* data = malloc(capacity * sizeof(type));\
     u32* freeIndices = malloc(capacity * sizeof(u32));\
-    type##Pool pool = {data, freeIndices, capacity-1, capacity, 0};\
+    type##Pool pool = {data, freeIndices, capacity-1, capacity};\
     for(u32 i = 0; i < capacity; i++) {\
       freeIndices[i] = capacity-i-1;\
     }\
@@ -38,11 +37,11 @@
     u32* newFreeList = realloc(pool->freeList, newCapacity * sizeof(u32));\
   \
     if(!newData) {\
-      ASSERT("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line)\
+      RAISE("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line);\
       return;\
     }\
     if(!newData) {\
-      ASSERT("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line)\
+      RAISE("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line);\
       return;\
     }\
 \
@@ -61,14 +60,14 @@
 \
   void type##pool_remove(type##Pool* pool, u32 index, const char* file, const u32 line) {\
     if(index >= pool->capacity) {\
-      ASSERT("Index Out of Bounds: \n %u is not a valid index\n  at file: %s, line: %u", index, file, line)\
+      RAISE("Index Out of Bounds: \n %u is not a valid index\n  at file: %s, line: %u", index, file, line);\
     }\
     pool->freeList[++pool->freeListHead] = index;\
   }\
 \
   type type##pool_get(type##Pool* pool, u32 index, const char* file, const u32 line) {\
     if(index >= pool->capacity) {\
-      ASSERT("Index out of Bounds:\n %u is not a valid index\n  at file: %s, line: %u", index, file, line)\
+      RAISE("Index out of Bounds:\n %u is not a valid index\n  at file: %s, line: %u", index, file, line);\
       return (type){0};\
     }\
     return pool->data[index];\

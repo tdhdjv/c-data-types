@@ -1,10 +1,8 @@
 #ifndef ARRAY_IMPL
 #define ARRAY_IMPL
 
-#include <assert.h>
 #include <string.h>
-
-#include "define.c"
+#include "define.h"
 
 #define DynamicArray(type) type##DynamicArray
 #define dynamic_array_get(type, array, index) type##dynamic_array_get(array, index, __FILE__, __LINE__)
@@ -32,7 +30,7 @@
   \
   type type##dynamic_array_get(const type##DynamicArray* dynamicArray, u32 index, const char* file, const u32 line) {\
       if(index >= dynamicArray->length) {\
-        ASSERT("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line)\
+        RAISE("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
         return (type){0};\
       }\
       return dynamicArray->data[index];\
@@ -40,7 +38,7 @@
   \
   void type##dynamic_array_set(const type##DynamicArray* dynamicArray, type value, u32 index, const char* file, const u32 line) {\
       if(index >= dynamicArray->length) {\
-        ASSERT("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line)\
+        RAISE("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
         return;\
       }\
       dynamicArray->data[index] = value;\
@@ -49,7 +47,7 @@
   void type##dynamic_array_grow(type##DynamicArray* dynamicArray, u32 newCapacity, const char* file, const u32 line) {\
     type* newData =  realloc(dynamicArray->data, newCapacity * sizeof(type));\
     if(!newData) {\
-      ASSERT("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line)\
+      RAISE("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line);\
       return;\
     }\
     dynamicArray->capacity = newCapacity;\
@@ -66,7 +64,7 @@
   \
   void type##dynamic_array_insert(type##DynamicArray* dynamicArray, const type value, u32 index, const char* file, const u32 line) {\
     if(index > dynamicArray->length) {\
-      ASSERT("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
+      RAISE("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
       return;\
     }\
     if(dynamicArray->length + 1 > dynamicArray->capacity) {\
@@ -101,7 +99,7 @@
 \
   void type##dynamic_array_insert_array(type##DynamicArray* dynamicArray, type##Array* insertArray, u32 index, const char* file, const u32 line) {\
     if(index > dynamicArray->length) {\
-      ASSERT("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
       return;\
     }\
 \
@@ -118,7 +116,7 @@
 \
   void type##dynamic_array_insert_dynamic_array(type##DynamicArray* dynamicArray, const type##DynamicArray* insertArray, u32 index, const char* file, const u32 line) {\
     if(index > dynamicArray->length) {\
-      ASSERT("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
       return;\
     }\
 \
@@ -135,7 +133,7 @@
 \
   type type##dynamic_array_pop(type##DynamicArray* dynamicArray, u32 index, const char* file, u32 line) {\
     if(index > dynamicArray->length) {\
-      ASSERT("Index Out of Bounds Error: \n index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line)\
+      RAISE("Index Out of Bounds Error: \n index: %u is out of bounds for dynamic array with length of %u \n   at file: %s, line: %d\n", index, dynamicArray->length, file, line);\
       return (type){0};\
     }\
     type value = dynamicArray->data[index];\
@@ -146,15 +144,15 @@
 \
   type##Array type##dynamic_array_slice(const type##DynamicArray array, u32 start, u32 end, const char* file, const u32 line) {\
     if(start < 0 || start >= array.length) {\
-      ASSERT("Index Out of Bounds Error: \n  start index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  start index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line);\
       return (type##Array){0};\
     }\
     if(end < start) {\
-      ASSERT("Index Out of Bounds Error: \n  end index: %u is smaller than start index: %u \n   at file: %s, line: %d\n", end, start, file, line)\
+      RAISE("Index Out of Bounds Error: \n  end index: %u is smaller than start index: %u \n   at file: %s, line: %d\n", end, start, file, line);\
       return (type##Array){0};\
     } \
     if(end > array.length) {\
-      ASSERT("Index Out of Bounds Error: \n  end index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  end index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line);\
       return (type##Array){0};\
     }\
     return (type##Array) {array.data + start, end-start};\
@@ -162,7 +160,7 @@
 \
   void type##dynamic_array_copy(type##DynamicArray* destination, const type##DynamicArray source, const char* file, const u32 line) {\
     if(destination->data == source.data) {\
-      ASSERT("Destination and source point to same data!\n at file: %s, line: %d\n", file, line);\
+      RAISE("Destination and source point to same data!\n at file: %s, line: %d\n", file, line);\
       return;\
     }\
     if(destination->capacity < source.length) {\
@@ -185,7 +183,7 @@
   void type##dynamic_array_remove(type##DynamicArray* dynamicArray, type value, const char* file, u32 line) {\
     i64 index = type##dynamic_array_find(dynamicArray, value);\
     if(index == -1) {\
-      ASSERT("Value Error:\n   There is no value in parameter 'value' in this array!\n at file: %s, line: %d\n", file, line)\
+      RAISE("Value Error:\n   There is no value in parameter 'value' in this array!\n at file: %s, line: %d\n", file, line);\
       return;\
     }\
     \
@@ -194,7 +192,7 @@
     \
   }\
 \
-  bool type##dynamic_array_equals(type##DynamicArray array1, type##DynamicArray array2) {\
+  b8 type##dynamic_array_equals(type##DynamicArray array1, type##DynamicArray array2) {\
     if(array1.length != array2.length) return false;\
     for(u32 i = 0; i < array1.length; i++) {\
       if(!equalsFunc(array1.data[i], array2.data[i])) return false;\
@@ -218,7 +216,7 @@
   \
   type* type##_array_index(const type##Array* array, u32 index, const char* file, const u32 line) {\
     if(index >= array->length) {\
-      ASSERT("Index Out of Bounds Error: \n  index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", index, array->length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", index, array->length, file, line);\
       return array->data;\
     }\
     return &array->data[index];\
@@ -226,15 +224,15 @@
 \
   type##Array type##array_slice(const type##Array array, u32 start, u32 end, const char* file, const u32 line) {\
     if(start < 0 || start >= array.length) {\
-      ASSERT("Index Out of Bounds Error: \n  start index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  start index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line);\
       return (type##Array){0};\
     }\
     if(end < start) {\
-      ASSERT("Index Out of Bounds Error: \n  end index: %u is smaller than start index: %u \n   at file: %s, line: %d\n", end, start, file, line)\
+      RAISE("Index Out of Bounds Error: \n  end index: %u is smaller than start index: %u \n   at file: %s, line: %d\n", end, start, file, line);\
       return (type##Array){0};\
     } \
     if(end > array.length) {\
-      ASSERT("Index Out of Bounds Error: \n  end index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line)\
+      RAISE("Index Out of Bounds Error: \n  end index: %u is out of bounds for array with length of %u \n   at file: %s, line: %d\n", start, array.length, file, line);\
       return (type##Array){0};\
     }\
     return (type##Array) {array.data + start, end-start};\
@@ -242,22 +240,22 @@
 \
   void type##array_copy(type##Array* destination, const type##Array source, const char* file, const u32 line) {\
     if(destination->data == source.data) {\
-      ("Destination and source point to same data!\n at file: %s, line: %d\n", file, line);\
+      RAISE("Destination and source point to same data!\n at file: %s, line: %d\n", file, line);\
     }\
     if(destination->length != source.length) {\
-      ("Destination and source doesn't have the same length!\n at file: %s, line: %d\n", file, line);\
+      RAISE("Destination and source doesn't have the same length!\n at file: %s, line: %d\n", file, line);\
     }\
     memcpy(destination->data, source.data, source.length*sizeof(type));\
   }\
 \
-  i64 type##array_find(type##Array* array, type value) {\
-    for(u32 i = 0; i < array->length; i++) {\
-      if(equalsFunc(array->data[i], value)) return i;\
+  i64 type##array_find(type##Array array, type value) {\
+    for(u32 i = 0; i < array.length; i++) {\
+      if(equalsFunc(array.data[i], value)) return i;\
     }\
     return -1;\
   }\
 \
-  bool type##array_equals(type##Array array1, type##Array array2) {\
+  b8 type##array_equals(type##Array array1, type##Array array2) {\
     if(array1.length != array2.length) return false;\
     for(u32 i = 0; i < array1.length; i++) {\
       if(!equalsFunc(array1.data[i], array2.data[i])) return false;\

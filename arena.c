@@ -1,14 +1,7 @@
 #ifndef ARENA_HEADER
 #define ARENA_HEADER
 
-#include <stddef.h>
-#include <stdint.h>
-#include <malloc.h>
-
-#ifndef ARENA_ASSERT
-#include <assert.h>
-#define ARENA_ASSERT(condition) assert(condition)
-#endif //ARENA_ASSERT
+#include "define.h"
 
 #ifndef DEFAULT_ALIGNMENT
 #define DEFAULT_ALIGNMENT (2 * sizeof(void*))
@@ -20,38 +13,39 @@ typedef struct Arena Arena;
 
 struct Arena {
   char *data;
-  size_t offset;
-  size_t capacity;
+  u64 offset;
+  u64 capacity;
 };
 
-uintptr_t align_forward(uintptr_t ptr, uint8_t alignment) {
-  uintptr_t offset = ptr % alignment;
-  uintptr_t offset_comp = (alignment - offset) % alignment;
+u64 _arena_align_forward(u64 ptr, u64 alignment) {
+  u64 offset = ptr % alignment;
+  u64 offset_comp = (alignment - offset) % alignment;
 
   return ptr + offset_comp;
 }
 
-void* arena_alloc_align(Arena* arena, size_t n, uint8_t alignment) {
-  ARENA_ASSERT(ARENA_IS_POWER_OF_TWO(alignment));
-  uintptr_t ptr = (uintptr_t)arena->data + arena->offset;
-  uintptr_t aligned_ptr = align_forward(ptr, alignment);
+void* _arena_alloc_align(Arena* arena, u64 n, u8 alignment, const char* file, const u32 line) {
+  ASSERT(ARENA_IS_POWER_OF_TWO(alignment), "Expected Aligment of arena to be a power of 2\n  file: %s, line: %d", file, line );
+  u64 ptr = (u64)arena->data + arena->offset;
+  u64 aligned_ptr = _arena_align_forward(ptr, alignment);
 
-  ARENA_ASSERT(aligned_ptr < (uintptr_t)arena->data + arena->capacity);
+  ASSERT(aligned_ptr < (u64)arena->data + arena->capacity, "Arena out of memory\n  file: %s, line:%d", file, line);
 
-  arena->offset = aligned_ptr - (uintptr_t)arena->data + n;
+  arena->offset = aligned_ptr - (u64)arena->data + n;
   char* result = (char *)aligned_ptr;
 
   return result;
 }
 
-void* arena_alloc(Arena* arena, size_t n) {
-  size_t alignment = DEFAULT_ALIGNMENT;
-  return arena_alloc_align(arena, n, alignment);
+void* _arena_alloc(Arena* arena, u64 n, const char* file, const u32 line) {
+  u64 alignment = DEFAULT_ALIGNMENT;
+  return _arena_alloc_align(arena, n, alignment, file, line);
 }
 
+#define arena_alloc(arena, size) _arena_alloc(arena, n, __FILE__, __LINE__)
 #define arena_create(capacity) (Arena){malloc(capacity), 0, capacity}
 #define areana_clear(arena) arena->offset = 0;
-#define arena_alloc_array(arena, type, n) arena_alloc(arena, sizeof(type) * n)
-#define arena_alloc_struct(arena, type) arena_alloc(arena, sizeof(type))
+#define arena_alloc_array(arena, type, n) _arena_alloc(arena, sizeof(type) * n, __FILE__, __LINE__)
+#define arena_alloc_struct(arena, type) _arena_alloc(arena, sizeof(type), __FILE__, __LINE__)
 #endif
 

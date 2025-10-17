@@ -1,17 +1,8 @@
 #ifndef STRING_IMPL
 #define STRING_IMPL
 
-#include "define.c"
+#include "define.h"
 #include "data_type_define.c"
-
-#ifdef STRING_NO_ERROR
-  #define STRING_ASSERT(message, ...)
-#else
-  #define STRING_ASSERT(message, ...)\
-    fprintf(stderr, message, ##__VA_ARGS__);\
-    fflush(stderr);\
-    abort();
-#endif
 
 //specific operations of strings only
 #define str(cString) (charArray){cString, sizeof(cString)-1}
@@ -34,7 +25,7 @@ i##type str_to_i##type (const Array(char) string) {\
   i##type sign = 1;\
 \
   if(string.length == 0) {\
-    STRING_ASSERT("The string '' is can not be converted to i%d", type)\
+    RAISE("The string '' is can not be converted to i%d", type);\
   }\
 \
   size_t i = 0;\
@@ -59,22 +50,22 @@ i##type str_to_i##type (const Array(char) string) {\
         value += string.data[i] - '0';\
         if(value < previousValue) {\
           if(sign > 0) {\
-            STRING_ASSERT("Integer Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type)\
+            RAISE("Integer Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type);\
           }\
           else {\
-            STRING_ASSERT("Integer Underflow: \nThe value of string %.*s is smaller than the min value of i%d", (i32)string.length, string.data, type)\
+            RAISE("Integer Underflow: \nThe value of string %.*s is smaller than the min value of i%d", (i32)string.length, string.data, type);\
           }\
         }\
         previousValue = value;\
       break;\
       default:\
-        STRING_ASSERT("Invalid char detected at: %zu\nThe string %.*s is can not be converted to i%d", i, (i32)string.length, string.data, type)\
+        RAISE("Invalid char detected at: %zu\nThe string %.*s is can not be converted to i%d", i, (i32)string.length, string.data, type);\
       break;\
     } \
   }\
 \
   if(i == 1 && sign == -1) {\
-    STRING_ASSERT("The string '-' can not be converted to i%d", type)\
+    RAISE("The string '-' can not be converted to i%d", type);\
   }\
   return value * sign;\
 }\
@@ -84,7 +75,7 @@ i##type dynamic_str_to_i##type (const DynamicArray(char) string) {\
   i##type sign = 1;\
 \
   if(string.length == 0) {\
-    STRING_ASSERT("The string '' is can not be converted to i%d", type)\
+    RAISE("The string '' is can not be converted to i%d", type);\
   }\
 \
   size_t i = 0;\
@@ -106,19 +97,19 @@ i##type dynamic_str_to_i##type (const DynamicArray(char) string) {\
       case '8':\
       case '9':\
         if(value > value*10) {\
-          STRING_ASSERT("Integer Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type)\
+          RAISE("Integer Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type);\
         }\
         value *= 10;\
         value += string.data[i] - '0';\
       break;\
       default:\
-        STRING_ASSERT("Invalid char detected at: %zu\nThe string %.*s is can not be converted to i%d", i, (i32)string.length, string.data, type)\
+        RAISE("Invalid char detected at: %zu\nThe string %.*s is can not be converted to i%d", i, (i32)string.length, string.data, type);\
       break;\
     } \
   }\
 \
   if(i == 1 && sign == -1) {\
-    STRING_ASSERT("The string '-' can not be converted to i%d", type)\
+    RAISE("The string '-' can not be converted to i%d", type);\
   }\
   return value * sign;\
 }
@@ -129,12 +120,12 @@ u##type str_to_u##type (const Array(char) string) {\
   u##type value = 0;\
 \
   if(string.length == 0) {\
-    STRING_ASSERT("The string '' can not be converted to u%d", type)\
+    RAISE("The string '' can not be converted to u%d", type);\
   }\
 \
   size_t i = 0;\
   if(string.data[i] == '-') {\
-    STRING_ASSERT("Invalid Value:\n The value can't be negative \n The string %.*s can not be converted to u%d", (i32)string.length, string.data, type)\
+    RAISE("Invalid Value:\n The value can't be negative \n The string %.*s can not be converted to u%d", (i32)string.length, string.data, type);\
   }\
 \
   for(; i < string.length; i++) {\
@@ -150,13 +141,13 @@ u##type str_to_u##type (const Array(char) string) {\
       case '8':\
       case '9':\
         if(value > value*10) {\
-          STRING_ASSERT("Integer Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type)\
+          RAISE("Integer Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type);\
         }\
         value *= 10;\
         value += string.data[i] - '0';\
       break;\
       default:\
-        STRING_ASSERT("Invalid char detected at: %zu\nThe string %.*s is can not be converted to u%d", i, (i32)string.length, string.data, type)\
+        RAISE("Invalid char detected at: %zu\nThe string %.*s is can not be converted to u%d", i, (i32)string.length, string.data, type);\
       break;\
     } \
   }\
@@ -168,12 +159,12 @@ u##type dynamic_str_to_u##type (const DynamicArray(char) string) {\
   u##type value = 0;\
 \
   if(string.length == 0) {\
-    STRING_ASSERT( "The string '' can not be converted to u%d", type)\
+    RAISE( "The string '' can not be converted to u%d", type);\
   }\
 \
   size_t i = 0;\
   if(string.data[i] == '-') {\
-    STRING_ASSERT( "Invalid Value:\n The value can't be negative \n The string %.*s can not be converted to u%d", (i32)string.length, string.data, type)\
+    RAISE( "Invalid Value:\n The value can't be negative \n The string %.*s can not be converted to u%d", (i32)string.length, string.data, type);\
   }\
 \
   for(; i < string.length; i++) {\
@@ -189,17 +180,13 @@ u##type dynamic_str_to_u##type (const DynamicArray(char) string) {\
       case '8':\
       case '9':\
         if(value > value*10) {\
-          STRING_ASSERT( "Value Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type)\
-          fflush(stderr);\
-          abort();\
+          RAISE( "Value Overflow: \nThe value of string %.*s is bigger than the max value of i%d", (i32)string.length, string.data, type);\
         }\
         value *= 10;\
         value += string.data[i] - '0';\
       break;\
       default:\
-        STRING_ASSERT( "Invalid char detected at: %zu\nThe string %.*s is can not be converted to u%d", i, (i32)string.length, string.data, type)\
-        fflush(stderr);\
-        abort();\
+        RAISE( "Invalid char detected at: %zu\nThe string %.*s is can not be converted to u%d", i, (i32)string.length, string.data, type);\
       break;\
     } \
   }\
@@ -213,9 +200,7 @@ float str_to_float(const Array(char) string) {
   float exp = 0.0;
 
   if(string.length == 0) {
-    STRING_ASSERT( "The string '' is can not be converted to float");
-    fflush(stderr);
-    abort();
+    RAISE( "The string '' is can not be converted to float");
   }
 
   size_t i = 0;
@@ -246,17 +231,13 @@ float str_to_float(const Array(char) string) {
       case 'f':
       break;
       default:
-        STRING_ASSERT( "Invalid char detected at: %zu\nThe string %.*s is can not be converted to float", i, (i32)string.length, string.data);
-        fflush(stderr);
-        abort();
+        RAISE( "Invalid char detected at: %zu\nThe string %.*s is can not be converted to float", i, (i32)string.length, string.data);
       break;
     } 
   }
 
   if(i == 1 && sign == -1) {
-    STRING_ASSERT( "The string '-' can not be converted to float");
-    fflush(stderr);
-    abort();
+    RAISE( "The string '-' can not be converted to float");
   }
   exp = exp == 0.0 ? 1.0 : exp;
   return value * sign * exp;
@@ -268,9 +249,7 @@ float dynamic_str_to_float(const DynamicArray(char) string) {
   float exp = 0.0;
 
   if(string.length == 0) {
-    STRING_ASSERT( "The string '' is can not be converted to float");
-    fflush(stderr);
-    abort();
+    RAISE( "The string '' is can not be converted to float");
   }
 
   size_t i = 0;
@@ -301,17 +280,13 @@ float dynamic_str_to_float(const DynamicArray(char) string) {
       case 'f':
       break;
       default:
-        STRING_ASSERT( "Invalid char detected at: %zu\nThe string %.*s is can not be converted to float", i, (i32)string.length, string.data);
-        fflush(stderr);
-        abort();
+        RAISE( "Invalid char detected at: %zu\nThe string %.*s is can not be converted to float", i, (i32)string.length, string.data);
       break;
     } 
   }
 
   if(i == 1 && sign == -1) {
-    STRING_ASSERT( "The string '-' can not be converted to float");
-    fflush(stderr);
-    abort();
+    RAISE("The string '-' can not be converted to float");
   }
   exp = exp == 0.0 ? 1.0 : exp;
   return value * sign * exp;
@@ -327,6 +302,30 @@ DEFINE_STR_TO_UNSIGNED_INT(16)
 DEFINE_STR_TO_UNSIGNED_INT(32)
 DEFINE_STR_TO_UNSIGNED_INT(64)
 
+i32 string_find(Array(char) parentString, Array(char) subString) {
+  //edge case
+  if(subString.length == 0) return 0;
+
+  for(u32 i = 0; i < parentString.length-subString.length+1; i++) {
+    for(u32 j = 0; j < subString.length; j++) {
+      if(parentString.data[i+j] != subString.data[j]) break;
+      if(j == subString.length-1) return i+j;
+    }
+  }
+  //fail to find case
+  return -1;
+}
+
+//this is the more optimized way of string equals
+b8 string_equals(Array(char) string1, Array(char) string2) {
+  return string1.length == string2.length && string1.data && string2.data && *string1.data == *string2.data && !memcmp(string1.data, string2.data, string1.length);
+}
+
+b8 string_tomb_check(Array(char) tomb) {
+  return tomb.data == 0 && tomb.length == 0;
+}
+
+b8 string_empty_check(Array(char) empty) {
+  return empty.data == 0 && empty.length == 1;
+}
 #endif
-
-

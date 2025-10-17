@@ -1,7 +1,7 @@
 #ifndef QUEUE_IMPL
 #define QUEUE_IMPL
 
-#include "define.c"
+#include "define.h"
 #include <string.h>
 
 #define Queue(type) type##Queue
@@ -20,7 +20,7 @@
   void type##queue_grow(type##Queue* queue, u32 newCapacity, const char* file, const u32 line) {\
     type* newData = realloc(queue->data, newCapacity * sizeof(type));\
     if(!newData) {\
-      ASSERT("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line)\
+      RAISE("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line);\
       return;\
     }\
     u32 end = queue->start + queue->length;\
@@ -34,7 +34,7 @@
   \
   type type##queue_pop(type##Queue* queue, const char* file, const u32 line) {\
     if(queue->length == 0) {\
-      ASSERT("Failed to pop an empty queue: \n  at file: %s, line %u\n", file, line);\
+      RAISE("Failed to pop an empty queue: \n  at file: %s, line %u\n", file, line);\
     }\
     else queue->length--;\
     type value = queue->data[queue->start];\

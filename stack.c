@@ -1,7 +1,7 @@
 #ifndef STACK_IMPL 
 #define STACK_IMPL
 
-#include "define.c"
+#include "define.h"
 #include <string.h>
 
 #define Stack(type) type##Stack
@@ -19,7 +19,7 @@
   void type##stack_grow(type##Stack* stack, u32 newCapacity, const char* file, const u32 line) {\
     type* newData = realloc(stack->data, newCapacity * sizeof(type));\
     if(!newData) {\
-      ASSERT("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line)\
+      RAISE("Failed to allocate memory: \n  at file: %s, line: %u\n", file, line);\
       return;\
     }\
     stack->capacity = newCapacity;\
@@ -28,7 +28,7 @@
 \
   type type##stack_pop(type##Stack* stack, const char* file, const u32 line) {\
     if(stack->index == 0) {\
-      ASSERT("Failed to pop an empty stack: \n  at file: %s, line:%u\n", file, line)\
+      RAISE("Failed to pop an empty stack: \n  at file: %s, line:%u\n", file, line);\
     }\
     type value = stack->data[stack->index];\
     if(stack->index > 0) {\
